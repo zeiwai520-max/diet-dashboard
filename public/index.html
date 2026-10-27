@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f6f5f1" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#16171a" media="(prefers-color-scheme: dark)">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="饮食看板">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/icon.svg">
+  <title>饮食看板</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header class="top">
+    <h1>饮食看板</h1>
+    <nav class="tabs" role="tablist">
+      <button role="tab" data-view="today" aria-selected="true">今天</button>
+      <button role="tab" data-view="foods" aria-selected="false">食材库</button>
+      <button role="tab" data-view="settings" aria-selected="false">设置</button>
+    </nav>
+  </header>
+
+  <main>
+    <section id="view-today" class="view">
+      <div class="date-row">
+        <button class="icon-btn" id="prev-day" aria-label="前一天">‹</button>
+        <input type="date" id="date">
+        <button class="icon-btn" id="next-day" aria-label="后一天">›</button>
+      </div>
+      <div class="segmented" id="day-type" role="radiogroup" aria-label="训练类型">
+        <button data-type="strength">力量日</button>
+        <button data-type="cardio">有氧日</button>
+        <button data-type="rest">休息日</button>
+      </div>
+
+      <div class="cards">
+        <article class="card" id="protein-card"></article>
+        <article class="card" id="kcal-card"></article>
+      </div>
+      <p class="macros" id="macros"></p>
+
+      <section class="panel">
+        <h2>加一样食物</h2>
+        <form id="add-form" class="form-grid">
+          <label class="full">食物
+            <select id="add-food" required></select>
+          </label>
+          <label>数量
+            <input id="add-amount" type="number" inputmode="decimal" min="0" step="any" required>
+          </label>
+          <label>单位
+            <select id="add-unit"></select>
+          </label>
+          <label>哪一餐
+            <select id="add-meal"></select>
+          </label>
+          <label>状态
+            <select id="add-status">
+              <option value="planned">准备吃</option>
+              <option value="eaten">已吃</option>
+            </select>
+          </label>
+          <p class="preview full" id="add-preview"></p>
+          <button class="primary full" type="submit">加入</button>
+        </form>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head">
+          <h2>还能吃什么补蛋白</h2>
+        </div>
+        <div class="form-grid">
+          <label>放进哪一餐
+            <select id="rec-meal"></select>
+          </label>
+          <label class="check">
+            <input type="checkbox" id="rec-cold"> 只要冷吃的
+          </label>
+          <button class="primary full" id="rec-btn" type="button">从现有库存里算</button>
+        </div>
+        <div id="rec-result"></div>
+      </section>
+
+      <section id="meals"></section>
+    </section>
+
+    <section id="view-foods" class="view" hidden>
+      <div class="toolbar">
+        <input type="search" id="food-search" placeholder="搜食材">
+        <label class="check"><input type="checkbox" id="food-available"> 只看有货</label>
+        <button class="primary" id="new-food-btn" type="button">新增</button>
+      </div>
+      <div id="food-list"></div>
+
+      <section class="panel" id="food-editor" hidden>
+        <h2 id="food-editor-title">新增食材</h2>
+        <p class="hint">营养数据按每 100g（液体按每 100ml）、按吃的时候的状态填（熟的就填熟重）。</p>
+        <form id="food-form" class="form-grid">
+          <input type="hidden" name="id">
+          <label class="full">名称 <input name="name" required></label>
+          <label>分类
+            <select name="category">
+              <option value="protein">蛋白质</option>
+              <option value="carb">碳水</option>
+              <option value="veg">蔬菜</option>
+              <option value="fruit">水果</option>
+              <option value="fat">脂肪</option>
+              <option value="dairy">奶类</option>
+              <option value="snack">零食</option>
+              <option value="other">其他</option>
+            </select>
+          </label>
+          <label>按
+            <select name="basis">
+              <option value="g">每 100g</option>
+              <option value="ml">每 100ml</option>
+            </select>
+          </label>
+          <label>热量 kcal <input name="kcal" type="number" step="any" min="0" inputmode="decimal" required></label>
+          <label>蛋白质 g <input name="protein" type="number" step="any" min="0" inputmode="decimal" required></label>
+          <label>碳水 g <input name="carbs" type="number" step="any" min="0" inputmode="decimal"></label>
+          <label>脂肪 g <input name="fat" type="number" step="any" min="0" inputmode="decimal"></label>
+          <label>计数单位（可空） <input name="unit_name" placeholder="盒 / 个 / 包"></label>
+          <label>1 单位 = 多少 g/ml <input name="unit_amount" type="number" step="any" min="0" inputmode="decimal"></label>
+          <label>常用份量 g/ml <input name="default_amount" type="number" step="any" min="0" inputmode="decimal"></label>
+          <label class="check"><input type="checkbox" name="cold_ok"> 可以冷吃</label>
+          <label class="check"><input type="checkbox" name="verified"> 已按包装核实</label>
+          <label class="full">数据来源 <input name="source" placeholder="包装 / 网址 / 估算"></label>
+          <label class="full">备注 <input name="notes"></label>
+          <div class="full button-row">
+            <button class="primary" type="submit">保存</button>
+            <button type="button" id="food-cancel">取消</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="panel">
+        <details>
+          <summary>批量导入（JSON）</summary>
+          <p class="hint">粘贴一个数组，同名的会更新，新名字会新增。字段：name, kcal, protein, carbs, fat, basis, unit_name, unit_amount, cold_ok, source。</p>
+          <textarea id="import-text" rows="6" placeholder='[{"name":"鸡胸肉（熟）","kcal":133,"protein":28,"carbs":0,"fat":2,"source":"估算"}]'></textarea>
+          <button class="primary" id="import-btn" type="button">导入</button>
+        </details>
+      </section>
+    </section>
+
+    <section id="view-settings" class="view" hidden>
+      <section class="panel">
+        <h2>目标</h2>
+        <form id="settings-form" class="form-grid">
+          <label>每天蛋白质 g <input name="protein_target" type="number" min="1" step="any" inputmode="decimal"></label>
+          <label>阶段
+            <select name="phase">
+              <option value="cut">减脂期</option>
+              <option value="maintain">维持期</option>
+            </select>
+          </label>
+          <label>力量日 kcal <input name="kcal_strength" type="number" min="1" step="any" inputmode="decimal"></label>
+          <label>有氧日 kcal <input name="kcal_cardio" type="number" min="1" step="any" inputmode="decimal"></label>
+          <label>休息日 kcal <input name="kcal_rest" type="number" min="1" step="any" inputmode="decimal"></label>
+          <label>维持期 kcal <input name="kcal_maintain" type="number" min="1" step="any" inputmode="decimal"></label>
+          <label>最低线 kcal <input name="kcal_floor" type="number" min="1" step="any" inputmode="decimal"></label>
+          <label>默认训练类型
+            <select name="default_day_type">
+              <option value="strength">力量日</option>
+              <option value="cardio">有氧日</option>
+              <option value="rest">休息日</option>
+            </select>
+          </label>
+          <button class="primary full" type="submit">保存</button>
+        </form>
+      </section>
+      <section class="panel">
+        <h2>连接 AI（MCP）</h2>
+        <p class="hint">在 Claude Code 或 Codex 里添加 MCP 服务，地址是本站的 <code>/mcp</code>，用 Bearer Token 认证。具体命令见 README。</p>
+      </section>
+    </section>
+  </main>
+
+  <div id="toast" role="status" aria-live="polite"></div>
+  <script type="module" src="/app.js"></script>
+</body>
+</html>

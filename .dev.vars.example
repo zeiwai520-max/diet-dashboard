@@ -1,0 +1,7 @@
+# Copy to .dev.vars for local development. Never commit .dev.vars.
+
+# Skips the Cloudflare Access check. Local development only.
+ALLOW_UNAUTHENTICATED=true
+
+# Bearer token for the /mcp endpoint.
+MCP_TOKEN=dev-token

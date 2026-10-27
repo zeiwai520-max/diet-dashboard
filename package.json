@@ -1,0 +1,21 @@
+{
+  "name": "diet-dashboard",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Personal protein and calorie dashboard with a dynamic food inventory and an MCP endpoint.",
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "db:migrate:local": "wrangler d1 migrations apply diet-dashboard --local",
+    "db:migrate:remote": "wrangler d1 migrations apply diet-dashboard --remote",
+    "deploy": "wrangler deploy",
+    "test": "node --test test/*.test.js"
+  },
+  "devDependencies": {
+    "wrangler": "^4.153.0"
+  },
+  "allowScripts": {
+    "workerd@1.20261023.1": true,
+    "esbuild@0.28.2": true
+  }
+}
