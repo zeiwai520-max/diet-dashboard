@@ -8,6 +8,7 @@ export default {
     const url = new URL(request.url);
 
     if (url.pathname === '/mcp') return handleMcp(request, env);
+    if (env.MCP_ONLY === 'true') return new Response('not found', { status: 404 });
 
     if (url.pathname.startsWith('/api/')) {
       const auth = await checkAccess(request, env);

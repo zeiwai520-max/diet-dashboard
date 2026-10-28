@@ -59,9 +59,6 @@ npm test
 6. Protect the site with Cloudflare Access (email one-time PIN):
    - Workers & Pages → diet-dashboard → Settings → Domains & Routes →
      enable Cloudflare Access on the `workers.dev` route, allow only your email.
-   - Add a second Access application for the path `/mcp` with a **Bypass**
-     policy, because MCP clients cannot do the email login; `/mcp` is protected
-     by `MCP_TOKEN` instead.
    - Copy the application's AUD tag and your team domain, then:
      ```bash
      npx wrangler secret put ACCESS_AUD
@@ -70,13 +67,20 @@ npm test
      ```
    The API refuses every request until `ACCESS_AUD` and `ACCESS_TEAM_DOMAIN`
    are set (fails closed).
+7. Deploy the MCP-only Worker. It shares the D1 database, serves nothing but
+   `/mcp`, and is not behind Access (MCP clients cannot do the email login), so
+   it relies on `MCP_TOKEN`:
+   ```bash
+   npx wrangler deploy -c wrangler.mcp.jsonc
+   npx wrangler secret put MCP_TOKEN -c wrangler.mcp.jsonc
+   ```
 
 ## Connecting an AI client over MCP
 
 Claude Code:
 
 ```bash
-claude mcp add --transport http diet-dashboard https://<your-worker>.workers.dev/mcp \
+claude mcp add --transport http diet-dashboard https://diet-dashboard-mcp.<subdomain>.workers.dev/mcp \
   --header "Authorization: Bearer $DIET_MCP_TOKEN"
 ```
 
@@ -84,7 +88,7 @@ Codex (`~/.codex/config.toml`):
 
 ```toml
 [mcp_servers.diet-dashboard]
-url = "https://<your-worker>.workers.dev/mcp"
+url = "https://diet-dashboard-mcp.<subdomain>.workers.dev/mcp"
 bearer_token_env_var = "DIET_MCP_TOKEN"
 ```
 
