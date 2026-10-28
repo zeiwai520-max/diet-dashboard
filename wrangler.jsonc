@@ -12,8 +12,7 @@
     {
       "binding": "DB",
       "database_name": "diet-dashboard",
-      // Replaced with the real id after `wrangler d1 create diet-dashboard`.
-      "database_id": "00000000-0000-0000-0000-000000000000",
+      "database_id": "0e2bfae0-58d5-43a4-883f-b783a95513de",
       "migrations_dir": "migrations"
     }
   ],
